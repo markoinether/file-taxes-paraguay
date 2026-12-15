@@ -6,3 +6,4 @@ logs/
 .cache/
 downloads/
 run-logs/
+.DS_Store
