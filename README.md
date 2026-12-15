@@ -100,7 +100,7 @@ On Marko's Mac the script is not run by cron but by the wake-safe scheduler `age
 
 - Job file: `jobs/file-taxes-paraguay-monthly.json` (id `file-taxes-paraguay-monthly`), registered with `agent-sched add jobs/file-taxes-paraguay-monthly.json`.
 - The job ticks daily at 09:00. `scripts/monthly-run.sh` decides: before the 5th it does nothing; from the 5th it runs `./file-taxes.sh` once, and once that month has succeeded (`run-logs/YYYY-MM.ok`) it does nothing until next month. A failed month is retried every day.
-- Output of each run: `run-logs/` (gitignored). The result goes to a local notification through `~/.local/bin/agent-notify` (source `file-taxes-paraguay`); a failure also exits non-zero, so `agent-sched` retries and alerts.
+- Output of each run: `run-logs/` (gitignored). The result goes to one local notification per run through `~/.local/bin/agent-notify` (source `file-taxes-paraguay`; a failure is sent as urgent, per the one-a-day rule in `~/git/agent-notify/README.md`); a failure also exits non-zero, so `agent-sched` retries and alerts.
 - A run by hand at any date: `bash scripts/monthly-run.sh --force`. Status: `agent-sched status`, output: `agent-sched logs file-taxes-paraguay-monthly`.
 
 ## 5) Receive Notifications (optional)

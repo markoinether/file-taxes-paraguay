@@ -49,9 +49,12 @@ cd "$REPO" || exit 1
 CODE=${PIPESTATUS[0]}
 cat "$LOG"
 
+# One notification per run (one-a-day rule, Marko 2026-12-15): a failure is
+# sent as urgent, the monthly result as info.
 notify() {
   [ -x "$NOTIFY" ] || return 0
-  "$NOTIFY" send --source file-taxes-paraguay --id "$MONTH-$1" \
+  local sev=info; [ "$1" = fail ] && sev=urgent
+  "$NOTIFY" send --source file-taxes-paraguay --id "$MONTH-$1" --severity "$sev" \
     --title "Paraguay taxes $LABEL" --message "$2" < /dev/null || true
 }
 
