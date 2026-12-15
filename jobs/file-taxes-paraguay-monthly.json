@@ -1,0 +1,13 @@
+{
+  "id": "file-taxes-paraguay-monthly",
+  "description": "Paraguay monthly VAT (form 211) and profile update via file-taxes.sh; the wrapper runs it on the 5th or the first wake after, once per month",
+  "cwd": "/Users/markus/git/file-taxes-paraguay",
+  "command": "bash scripts/monthly-run.sh",
+  "schedule": {"days": "daily", "at": "09:00"},
+  "late_hours": 24,
+  "timeout_minutes": 20,
+  "max_attempts": 3,
+  "retry_gap_minutes": 60,
+  "notify_on_failure": true,
+  "enabled": true
+}
