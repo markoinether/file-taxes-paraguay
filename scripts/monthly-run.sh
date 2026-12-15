@@ -41,8 +41,12 @@ fi
 
 LOG="$LOG_DIR/$(date +%Y-%m-%d_%H%M%S).log"
 cd "$REPO" || exit 1
-./file-taxes.sh < /dev/null > "$LOG" 2>&1
-CODE=$?
+# --wget-output=-q: without it (and with no WGET_OUTPUT in the env files) the
+# script runs in debug mode and prints every request, the login password
+# included. The sed is a second guard so no password reaches a log.
+./file-taxes.sh --wget-output=-q < /dev/null 2>&1 \
+  | sed -E 's/clave=[^ &"]*/clave=REDACTED/g; s/(usuario=)[^ &"]*/\1REDACTED/g' > "$LOG"
+CODE=${PIPESTATUS[0]}
 cat "$LOG"
 
 notify() {
@@ -54,9 +58,9 @@ notify() {
 # Classify. Failures inside a form print "MSG: Error ..." while the script
 # still exits 0, so the output decides as much as the exit code.
 if [ "$CODE" -ne 0 ] || grep -q "^MSG: Error" "$LOG"; then
-  if grep -q "incorrectos" "$LOG"; then
+  if grep -q "Incorrect login credentials" "$LOG"; then
     WHY="login refused (wrong credentials)"
-  elif grep -q "no es correcto" "$LOG"; then
+  elif grep -q "captcha" "$LOG"; then
     WHY="captcha required: log in on marangatu.set.gov.py once, then rerun"
   elif grep -q "Please set login credentials" "$LOG"; then
     WHY="no credentials in .env.local"
