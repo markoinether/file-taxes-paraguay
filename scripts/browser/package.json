@@ -1,0 +1,9 @@
+{
+  "name": "file-taxes-paraguay-browser",
+  "private": true,
+  "description": "Browser steps the wget script cannot do: password reset on marangatu (scripts/browser/reset-password.mjs).",
+  "type": "module",
+  "dependencies": {
+    "playwright-core": "1.66.0"
+  }
+}

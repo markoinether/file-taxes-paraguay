@@ -7,3 +7,5 @@ logs/
 downloads/
 run-logs/
 .DS_Store
+scripts/browser/node_modules/
+.env.local.*

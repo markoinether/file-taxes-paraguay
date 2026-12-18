@@ -103,6 +103,18 @@ On Marko's Mac the script is not run by cron but by the wake-safe scheduler `age
 - Output of each run: `run-logs/` (gitignored). The result goes to one local notification per run through `~/.local/bin/agent-notify` (source `file-taxes-paraguay`; a failure is sent as urgent, per the one-a-day rule in `~/git/agent-notify/README.md`); a failure also exits non-zero, so `agent-sched` retries and alerts.
 - A run by hand at any date: `bash scripts/monthly-run.sh --force`. Status: `agent-sched status`, output: `agent-sched logs file-taxes-paraguay-monthly`.
 
+### 4.2) Password reset and captcha on this Mac (this fork)
+
+Marangatu has no change-password page once signed in, so a new password goes through the reset mail. `scripts/browser/reset-password.mjs` runs headlessly. It writes a new random password (24 letters and digits, because `file-taxes.sh` posts the password unencoded) to the owner-only `.env.local.new` or reuses a matching pending file. It asks the site for the reset mail and gets the link from `~/git/marko-organizer/scripts/reset_link.py`. The profile address forwards to the organizer's Gmail. That script checks the sender and hands over only a link to `https://marangatu.set.gov.py`, so no agent reads the mail. The browser ignores certificate errors. Once the site confirms the change, the script keeps the old file as `.env.local.bak-<timestamp>`, replaces `.env.local` and tests a sign-in with the stored credentials. A failed sign-in, including a captcha challenge, leaves the new password in place.
+
+```
+(cd scripts/browser && npm install)        # once: playwright-core, uses installed Google Chrome
+node scripts/browser/reset-password.mjs --email <address on the tax profile>
+node scripts/browser/reset-password.mjs --check-login
+```
+
+`.env.local` and its `.env.local.*` copies must be mode 0600. The script checks ownership and permissions on the files it reads. It depends on the marko-organizer repository (`scripts/reset_link.py`, site `marangatu` in its `config/reset_links.json`).
+
 ## 5) Receive Notifications (optional)
 
 Receive a notification every time the script fails or succeeds to file VAT.
